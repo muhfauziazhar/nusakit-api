@@ -681,6 +681,17 @@ curl <span class="url">https://nusakit.my.id/v1/phone/operator?phone=08123456789
           </ul>
           <div class="try-panel"></div>
         </div>
+
+        <!-- QR -->
+        <div class="feature-card">
+          <h3>QR Code Generator</h3>
+          <p class="desc">Generate QR code dari string/URL apa pun. Output SVG (siap embed) atau matriks JSON. EC level L/M/Q/H.</p>
+          <ul class="endpoint-list">
+            <li><span class="method method-get">GET</span><span class="path">/v1/qr?data=...</span><button class="try-btn" data-method="GET" data-base="/v1/qr" data-params="data=https://nusakit.my.id&format=json">Try</button></li>
+            <li><span class="method method-post">POST</span><span class="path">/v1/qr</span><button class="try-btn" data-method="POST" data-base="/v1/qr" data-body='{"data":"https://nusakit.my.id","format":"json","ec":"M"}'>Try</button></li>
+          </ul>
+          <div class="try-panel"></div>
+        </div>
       </div>
     </div>
   </section>

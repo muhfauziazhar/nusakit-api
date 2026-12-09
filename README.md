@@ -23,6 +23,7 @@ One API for all Indonesian data validation. Open source, free to use, powered by
 | 🏦 **Bank** | Kode bank BI, search, validasi nomor rekening |
 | 🧪 **Dummy** | Generator data testing — NIK, NPWP, phone yang valid secara struktur |
 | 🔳 **QRIS** | Konversi QRIS statis → dinamis (nominal + biaya layanan) & parse payload EMVCo |
+| ⬛ **QR Code** | Generate QR code dari string/URL — output SVG atau matriks JSON, EC level L/M/Q/H |
 
 ## 🚀 Quick Start
 
@@ -59,6 +60,12 @@ curl -X POST https://nusakit.my.id/v1/dummy/nik \
 curl -X POST https://nusakit.my.id/v1/qris/convert \
   -H "Content-Type: application/json" \
   -d '{"qris": "00020101...6304XXXX", "amount": 25000, "feeType": "rupiah", "feeValue": 1000}'
+
+# Generate a QR code (SVG) from a URL — embed it directly with <img>
+curl "https://nusakit.my.id/v1/qr?data=https://nusakit.my.id" -o qr.svg
+
+# ...or as a JSON module matrix
+curl "https://nusakit.my.id/v1/qr?data=https://nusakit.my.id&format=json&ec=M"
 ```
 
 ## 📚 API Endpoints
@@ -124,6 +131,18 @@ curl -X POST https://nusakit.my.id/v1/qris/convert \
 |--------|----------|-------------|
 | POST | `/v1/qris/convert` | Convert static QRIS → dynamic with `amount` (+ optional `feeType`/`feeValue`) |
 | POST | `/v1/qris/parse` | Parse a QRIS payload into its EMVCo TLV fields + merchant info |
+
+### QR Code
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/v1/qr?data=...` | Generate QR code from a string/URL. Params: `format=svg\|json` (default `svg`), `ec=L\|M\|Q\|H` (default `M`), `margin=0–16` (default `4`, SVG only) |
+| POST | `/v1/qr` | Same, via JSON body `{"data": "...", "format": "svg", "ec": "M", "margin": 4}` — for long strings |
+
+Data is encoded as UTF-8 (byte mode); the smallest QR version that fits is chosen automatically.
+Maximum data length: **2953 bytes** (EC L), **2275** (M), **1663** (Q), **1273** (H).
+`format=json` returns `{ version, size, ecLevel, margin, modules }` where `modules` is an array of
+`'1'`/`'0'` strings (dark/light, without quiet zone). SVG responses are cacheable
+(`Cache-Control: public, max-age=86400, immutable`) since the output is deterministic.
 
 ## 🛠️ Self-Host / Development
 
