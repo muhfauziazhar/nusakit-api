@@ -12,6 +12,7 @@ import { rupiahRoutes } from './routes/rupiah.js';
 import { bankRoutes } from './routes/bank.js';
 import { dummyRoutes } from './routes/dummy.js';
 import { qrisRoutes } from './routes/qris.js';
+import { qrRoutes } from './routes/qr.js';
 import { kodeposRoutes } from './routes/kodepos.js';
 import { rateLimit } from './middleware/rateLimit.js';
 import { landingPage } from './landing.js';
@@ -53,6 +54,7 @@ app.route('/v1/rupiah', rupiahRoutes);
 app.route('/v1/bank', bankRoutes);
 app.route('/v1/dummy', dummyRoutes);
 app.route('/v1/qris', qrisRoutes);
+app.route('/v1/qr', qrRoutes);
 app.route('/v1/kodepos', kodeposRoutes);
 
 // ─── OpenAPI Spec ────────────────────────────────────────────
@@ -99,6 +101,10 @@ app.get('/openapi.json', (c) => {
       '/v1/dummy/npwp': { post: { tags: ['Dummy'], summary: 'Generate dummy NPWP(s) for testing', requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { count: { type: 'integer', default: 1 } } } } } } } },
       '/v1/qris/convert': { post: { tags: ['QRIS'], summary: 'Convert static QRIS to dynamic with amount and optional fee', requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { qris: { type: 'string' }, amount: { type: 'number' }, feeType: { type: 'string', enum: ['rupiah', 'percent'] }, feeValue: { type: 'number' } }, required: ['qris', 'amount'] } } } } } },
       '/v1/qris/parse': { post: { tags: ['QRIS'], summary: 'Parse QRIS payload info', requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { qris: { type: 'string' } }, required: ['qris'] } } } } } },
+      '/v1/qr': {
+        get: { tags: ['QR'], summary: 'Generate a QR code from a string/URL (SVG by default, or JSON matrix)', parameters: [{ name: 'data', in: 'query', required: true, schema: { type: 'string' }, description: 'String/URL to encode (UTF-8)' }, { name: 'format', in: 'query', schema: { type: 'string', enum: ['svg', 'json'], default: 'svg' } }, { name: 'ec', in: 'query', schema: { type: 'string', enum: ['L', 'M', 'Q', 'H'], default: 'M' }, description: 'Error correction level' }, { name: 'margin', in: 'query', schema: { type: 'integer', default: 4, minimum: 0, maximum: 16 }, description: 'Quiet zone in modules (SVG only)' }] },
+        post: { tags: ['QR'], summary: 'Generate a QR code from a string/URL (for long strings)', requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { data: { type: 'string' }, format: { type: 'string', enum: ['svg', 'json'], default: 'svg' }, ec: { type: 'string', enum: ['L', 'M', 'Q', 'H'], default: 'M' }, margin: { type: 'integer', default: 4, minimum: 0, maximum: 16 } }, required: ['data'] } } } } },
+      },
     },
   });
 });
